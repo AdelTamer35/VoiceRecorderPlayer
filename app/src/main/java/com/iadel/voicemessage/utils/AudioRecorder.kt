@@ -39,15 +39,7 @@ class AudioRecorderImpl(
                 @Suppress("DEPRECATION")
                 MediaRecorder()
             }.apply {
-                setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
-                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                setAudioSamplingRate(48000)      // Studio quality
-                setAudioEncodingBitRate(192000)  // Near-lossless
-                setAudioChannels(1)
-                setOutputFile(file.absolutePath)
-                prepare()
-                start()
+                setupRecorder(file)
             }
 
             startTime = System.currentTimeMillis()
@@ -99,4 +91,17 @@ class AudioRecorderImpl(
         mediaRecorder?.release()
         mediaRecorder = null
     }
+
+    private fun MediaRecorder.setupRecorder(file: File) {
+        setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+        setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+        setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+        setAudioSamplingRate(48000)      // Studio quality
+        setAudioEncodingBitRate(192000)  // Near-lossless
+        setAudioChannels(1)
+        setOutputFile(file.absolutePath)
+        prepare()
+        start()
+    }
+
 }
