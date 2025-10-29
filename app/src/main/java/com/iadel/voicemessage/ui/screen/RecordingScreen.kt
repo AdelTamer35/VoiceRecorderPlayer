@@ -31,10 +31,11 @@ import com.iadel.voicemessage.ui.components.RecordButton
 import com.iadel.voicemessage.ui.components.RecordingIndicator
 import com.iadel.voicemessage.ui.components.RecordingsList
 import com.iadel.voicemessage.ui.components.StopButton
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
-fun RecordingScreen(viewModel: RecordingViewModel) {
+fun RecordingScreen(viewModel: RecordingViewModel = koinViewModel<RecordingViewModel>()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val permissionState = rememberPermissionState(
         permission = Manifest.permission.RECORD_AUDIO
