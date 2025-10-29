@@ -19,7 +19,7 @@ class RecordingViewModel(
     private val repository: AudioRepository,
     private val audioRecorder: AudioRecorder,
     private val audioPlayer: AudioPlayer
-) : ViewModel() {
+) : ViewModel(), RecordingScreenInteractionListener {
 
     private val _uiState = MutableStateFlow(RecordingUiState())
     val uiState: StateFlow<RecordingUiState> = _uiState.asStateFlow()
@@ -36,22 +36,7 @@ class RecordingViewModel(
         }
     }
 
-    fun onEvent(event: RecordingEvent) {
-        when (event) {
-            is RecordingEvent.StartRecording -> startRecording()
-            is RecordingEvent.StopRecording -> stopRecording()
-            is RecordingEvent.PlayRecording -> playRecording(event.recording)
-            is RecordingEvent.PausePlayback -> pausePlayback()
-            is RecordingEvent.ResumePlayback -> resumePlayback()
-            is RecordingEvent.StopPlayback -> stopPlayback()
-            is RecordingEvent.SeekTo -> seekTo(event.position)
-            is RecordingEvent.DeleteRecording -> deleteRecording(event.recording)
-            is RecordingEvent.ClearError -> clearError()
-            is RecordingEvent.PermissionResult -> handlePermission(event.granted)
-        }
-    }
-
-    private fun startRecording() {
+    override fun startRecording() {
         if (!_uiState.value.permissionGranted) {
             _uiState.update { it.copy(error = "Microphone permission required") }
             return
@@ -100,7 +85,7 @@ class RecordingViewModel(
         }
     }
 
-    private fun stopRecording() {
+    override fun stopRecording() {
         recordingJob?.cancel()
         recordingJob = null
 
@@ -122,7 +107,7 @@ class RecordingViewModel(
         }
     }
 
-    private fun playRecording(recording: VoiceRecordingEntity) {
+    override fun playRecording(recording: VoiceRecordingEntity) {
         // Stop any current playback
         stopPlayback()
 
@@ -174,7 +159,7 @@ class RecordingViewModel(
         }
     }
 
-    private fun pausePlayback() {
+    override fun pausePlayback() {
         playbackJob?.cancel()
         audioPlayer.pause()
 
@@ -191,7 +176,7 @@ class RecordingViewModel(
         }
     }
 
-    private fun resumePlayback() {
+    override fun resumePlayback() {
         audioPlayer.resume()
 
         _uiState.update { state ->
@@ -224,14 +209,14 @@ class RecordingViewModel(
         }
     }
 
-    private fun stopPlayback() {
+    override fun stopPlayback() {
         playbackJob?.cancel()
         playbackJob = null
         audioPlayer.stopPlaying()
         _uiState.update { it.copy(playbackState = PlaybackState.Idle) }
     }
 
-    private fun seekTo(position: Long) {
+    override fun seekTo(position: Long) {
         audioPlayer.seekTo(position.toInt())
         _uiState.update { state ->
             when (val playback = state.playbackState) {
@@ -248,7 +233,7 @@ class RecordingViewModel(
         }
     }
 
-    private fun deleteRecording(recording: VoiceRecordingEntity) {
+    override fun deleteRecording(recording: VoiceRecordingEntity) {
         // Stop playback if this recording is playing
         if (_uiState.value.playbackState is PlaybackState.Playing &&
             (_uiState.value.playbackState as PlaybackState.Playing).recordingId == recording.id
@@ -261,11 +246,11 @@ class RecordingViewModel(
         }
     }
 
-    private fun clearError() {
+    override fun clearError() {
         _uiState.update { it.copy(error = null) }
     }
 
-    private fun handlePermission(granted: Boolean) {
+    override fun handlePermission(granted: Boolean) {
         _uiState.update { it.copy(permissionGranted = granted) }
     }
 

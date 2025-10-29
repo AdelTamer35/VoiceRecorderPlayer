@@ -41,7 +41,7 @@ fun RecordingScreen(viewModel: RecordingViewModel) {
     )
 
     LaunchedEffect(permissionState.status.isGranted) {
-        viewModel.onEvent(RecordingEvent.PermissionResult(permissionState.status.isGranted))
+        viewModel.handlePermission(permissionState.status.isGranted)
     }
 
     Scaffold(
@@ -50,7 +50,7 @@ fun RecordingScreen(viewModel: RecordingViewModel) {
             uiState.error?.let { error ->
                 Snackbar(
                     action = {
-                        TextButton(onClick = { viewModel.onEvent(RecordingEvent.ClearError) }) {
+                        TextButton(onClick = { viewModel.clearError() }) {
                             Text("Dismiss")
                         }
                     }
@@ -68,7 +68,7 @@ fun RecordingScreen(viewModel: RecordingViewModel) {
         } else {
             MainRecordingContent(
                 uiState = uiState,
-                viewModel = viewModel,
+                interactionListener = viewModel,
                 modifier = Modifier.padding(paddingValues)
             )
         }
@@ -106,7 +106,7 @@ fun PermissionRequestScreen(
 @Composable
 fun MainRecordingContent(
     uiState: RecordingUiState,
-    viewModel: RecordingViewModel,
+    interactionListener: RecordingScreenInteractionListener,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -131,7 +131,7 @@ fun MainRecordingContent(
                 when (val recordingState = uiState.recordingState) {
                     is RecordingState.Idle -> {
                         RecordButton(
-                            onClick = { viewModel.onEvent(RecordingEvent.StartRecording) }
+                            onClick = { interactionListener.startRecording() }
                         )
                     }
 
@@ -141,7 +141,7 @@ fun MainRecordingContent(
                             amplitudes = recordingState.amplitudes
                         )
                         StopButton(
-                            onClick = { viewModel.onEvent(RecordingEvent.StopRecording) }
+                            onClick = { interactionListener.stopRecording() }
                         )
                     }
 
@@ -164,8 +164,8 @@ fun MainRecordingContent(
                         PlaybackControls(
                             currentPosition = playbackState.currentPosition,
                             duration = playbackState.duration,
-                            onPause = { viewModel.onEvent(RecordingEvent.PausePlayback) },
-                            onSeek = { viewModel.onEvent(RecordingEvent.SeekTo(it)) }
+                            onPause = { interactionListener.pausePlayback() },
+                            onSeek = { interactionListener.seekTo(it) }
                         )
                     }
 
@@ -173,8 +173,8 @@ fun MainRecordingContent(
                         PlaybackControls(
                             currentPosition = playbackState.currentPosition,
                             duration = playbackState.duration,
-                            onResume = { viewModel.onEvent(RecordingEvent.ResumePlayback) },
-                            onSeek = { viewModel.onEvent(RecordingEvent.SeekTo(it)) }
+                            onResume = { interactionListener.resumePlayback() },
+                            onSeek = { interactionListener.seekTo(it) }
                         )
                     }
 
@@ -193,8 +193,8 @@ fun MainRecordingContent(
         RecordingsList(
             recordings = uiState.recordings,
             currentlyPlaying = (uiState.playbackState as? PlaybackState.Playing)?.recordingId,
-            onPlay = { viewModel.onEvent(RecordingEvent.PlayRecording(it)) },
-            onDelete = { viewModel.onEvent(RecordingEvent.DeleteRecording(it)) }
+            onPlay = { interactionListener.playRecording(it) },
+            onDelete = { interactionListener.deleteRecording(it) }
         )
     }
 }
